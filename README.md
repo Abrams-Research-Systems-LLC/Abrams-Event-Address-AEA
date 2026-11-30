@@ -104,6 +104,6 @@ tools/make_release.sh v1.0.4 dist   # git archive --prefix=aea-1.0.4/ v1.0.4 | g
 
 **Abrams Research Systems LLC** · CAGE 25CH7 · UEI J3B7R2FBHMA3
 
-AEA-STATE/1 is at Technology Readiness Level 3 (analytical and experimental proof of concept), with the reference library, known-answer test vectors, and fuzz tests published in this repository. We believe an explicit, self-describing event state record may show promise for programs that depend on precise time and position bookkeeping, including recalibration after loss of an external reference, state hand-off between systems, and the fuel and timeline cost of re-establishing a reference. Further testing in operational environments is needed and encouraged, and we welcome evaluation partners.
+AEA-STATE/1 is at Technology Readiness Level 3 (analytical and experimental proof of concept), with the reference library, known-answer test vectors, and fuzz tests published in this repository. Designed to eliminate silent reference-frame and clock-scale translation errors when exchanging or archiving state records across disparate platforms. Further testing in operational environments is needed and encouraged, and we welcome evaluation partners.
 
 Contact: contact@abramsresearch.net
