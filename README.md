@@ -1,9 +1,6 @@
 # Abrams Event Address (AEA): AEA-STATE/1
 
-[![CI](https://github.com/Abrams-Research-Systems-LLC/Abrams-Event-Address-AEA/actions/workflows/ci.yml/badge.svg)](https://github.com/Abrams-Research-Systems-LLC/Abrams-Event-Address-AEA/actions/workflows/ci.yml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE-MIT)
-
-The CI badge above is GitHub's live workflow status, not a static image.
 
 ## Abstract
 
@@ -47,7 +44,7 @@ The remainder of this README documents the AEA-STATE/1 record format and the ref
 |---:|---:|---|---|
 | 0 | 4 | u32 | `version` (=1) |
 | 4 | 4 | u32 | `body_naif` (399 Earth geocenter, 301 Moon, 499 Mars, 0 = none, not a barycenter) |
-| 8 | 8 | i64 | `time_sec`: seconds since 1970-01-01T00:00:00 on the declared scale |
+| 8 | 8 | i64 | `time_sec`: seconds since 1970-01-01T00:00:08 TAI when `time_scale` is TAI; for TT, TCB, and TDB, follow the scale-specific epoch convention of the shared profile |
 | 16 | 4 | u32 | `time_nsec` (< 1e9) |
 | 20 | 2 | u16 | `frame` (1 ITRF2020, 2 GCRS, 3 BCRS, 4 BODY) |
 | 22 | 2 | u16 | `time_scale` (1 TAI, 2 TT, 3 TCB, 4 TDB) |
@@ -69,14 +66,14 @@ Known-answer vectors are listed in `tests/kat/vectors.json` (human-readable) and
 ## Measured facts (with method)
 - Code plus read-only data (llvm-size text column, release + LTO, excluding compiler_builtins soft-float helpers): see `test_results/embedded_sizes.txt`. Builds for Cortex-M0 (2,329 B), M4/M7 (2,315 B), and M33 (2,319 B). Not yet run on target hardware.
 - Stack usage and cycle counts have **not** been measured yet. They are on the roadmap.
-- Big-endian: the tests are wired to run on s390x under QEMU in CI. See CI for status.
+- Big-endian: the tests are wired to run on s390x under QEMU in CI.
 - Bit-flip coverage: all 1,088 single-bit flips of the sealed Cambridge record are detected, with 6 documented exceptions. Those 6 are sign flips of fields equal to +0.0, which are canonicalized by design (see `tests/bitflip.rs`).
 
 ## Limitations
 - Cortex-M4F has a single-precision FPU only, so double-precision handling uses software routines.
 - The identity quaternion means both "unmeasured" and "aligned with frame axes". This is a known v1 ambiguity.
 - ITRF coordinates are valid at the event epoch only. Comparing across years needs a plate-motion model applied by the user.
-- Time is seconds since 1970-01-01 on the declared scale. Operational UTC→TAI for post-1972 instants is `POSIX + (TAI−UTC) − 8` (see ICD §6.3).
+- For TAI, time is seconds since 1970-01-01T00:00:08 TAI. Post-1972 UTC converts as `time_sec = POSIX_UTC + (TAI − UTC) − 8` (see ICD §6.3). For TT, TCB, and TDB, producers and consumers follow the scale-specific epoch convention of their shared profile.
 - The SHA-256 implementation is not CAVP/CMVP validated.
 
 ## Research roadmap (headline)

@@ -37,7 +37,7 @@ def geodetic_to_xyz(lat, lon, h, a, f):
     return [(n + h) * math.cos(la) * math.cos(lo), (n + h) * math.cos(la) * math.sin(lo), (n * (1 - e2) + h) * math.sin(la)]
 
 def tai_sec_from_utc_posix(posix, tai_minus_utc):
-    # ICD rule: seconds since 1970-01-01T00:00:00 TAI = POSIX + (TAI-UTC) - 8  (TAI-UTC was ~8 s at 1970-01-01)
+    # Epoch Rule: for TAI, origin is 1970-01-01T00:00:08 TAI; time_sec = POSIX_UTC + (TAI-UTC) - 8
     return posix + tai_minus_utc - 8
 
 def base(**kw):

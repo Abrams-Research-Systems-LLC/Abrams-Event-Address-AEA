@@ -15,7 +15,7 @@ The `AeaRecord` structure occupies exactly 136 bytes in memory. The field orderi
 |:---:|:---:|:---|---|---|
 | `0` | 4 | `uint32_t` | `version` | Wire format version. Must be `1`. |
 | `4` | 4 | `uint32_t` | `body_naif` | NAIF Body ID (`399` = Earth geocenter, `301` = Moon, `499` = Mars, `0` = none, **not** a barycenter). |
-| `8` | 8 | `int64_t` | `time_sec` | Integer seconds elapsed since 1970-01-01T00:00:00 on the declared `time_scale`. |
+| `8` | 8 | `int64_t` | `time_sec` | Integer seconds since the declared epoch. For `time_scale` = 1 (TAI), the counting origin is 1970-01-01T00:00:08 TAI (see §6.3). |
 | `16` | 4 | `uint32_t` | `time_nsec` | Integer nanoseconds ($0 \le \text{nsec} \le 999,999,999$). |
 | `20` | 2 | `uint16_t` | `frame` | Coordinate reference chart enum (`enum AeaFrame`). |
 | `22` | 2 | `uint16_t` | `time_scale` | Coordinate time scale enum (`enum AeaTimeScale`). |
@@ -105,13 +105,12 @@ AEA:399:TAI:1246190426.0:ITRF2020:3916909.5232774816,8057.749278632174,5016918.6
 ### 6.2 Cryptographic Integrity vs. Provenance
 The embedded SHA-256 hash detects data corruption against memory corruption, storage errors, and transmission bit-rot. It is an unkeyed digest, not an authenticated digital signature. Provenance authentication (e.g. Ed25519) should be applied as an outer container wrapper around the 136-byte record.
 
-### 6.3 Time origin (1970 on the declared scale) and the −8 TAI rule
-`time_sec` counts seconds since 1970-01-01T00:00:00 **on the declared `time_scale`**. It is not POSIX/UTC, and there is no J-epoch.
-For TAI and a post-1972 UTC instant, the operational conversion is:
+### 6.3 Time origin (1970-01-01T00:00:08 TAI) and the −8 TAI rule
+For `time_scale` = 1 (TAI), the counting origin is 1970-01-01T00:00:08 TAI. It is not POSIX/UTC, and there is no J-epoch. Post-1972 UTC timestamps convert as:
 
-`time_sec(TAI) = POSIX + (TAI − UTC) − 8`
+`time_sec = POSIX_UTC + (TAI − UTC) − 8`
 
-TAI−UTC was about 8 s on 1970-01-01, which is where the −8 comes from. Example: 2009-06-28T12:00:00 UTC gives 1246190400 + 34 − 8 = **1246190426**. For TT, add 32.184 s to the TAI value. TCB/TDB values must be produced by the caller's own time library.
+where (TAI − UTC) is the leap-second offset in effect at the instant. Leap seconds enter only through that offset. TAI−UTC was about 8 s on 1970-01-01, which is where the −8 comes from. Example: 2009-06-28T12:00:00 UTC gives 1246190400 + 34 − 8 = **1246190426**. For TT, TCB, and TDB, producers and consumers follow the scale-specific epoch convention of their shared profile; enum agreement alone does not convey it.
 
 ### 6.3a Body 0
 `body_naif = 0` means **none** (no central body). It is **not** the Solar System Barycenter. The origin of BCRS states is implied by `frame = 3`, not by `body_naif`.
