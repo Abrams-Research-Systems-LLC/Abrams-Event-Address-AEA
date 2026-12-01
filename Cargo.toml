@@ -3,8 +3,18 @@ name = "aea"
 version = "1.0.4"
 edition = "2021"
 license = "MIT OR Apache-2.0"
-publish = false
 description = "Zero-heap, #![no_std] Abrams Event Address state labeler (C ABI)"
+repository = "https://github.com/Abrams-Research-Systems-LLC/Abrams-Event-Address-AEA"
+homepage = "https://github.com/Abrams-Research-Systems-LLC/Abrams-Event-Address-AEA"
+documentation = "https://docs.rs/aea"
+readme = "README.md"
+keywords = ["aea-state", "no-std", "telemetry", "integrity", "aerospace"]
+categories = ["aerospace", "no-std", "embedded", "encoding"]
+exclude = [
+    "docs/aea-whitepaper.pdf",
+    "docs/aea-whitepaper.docx",
+    "docs/assets/**",
+]
 
 [lib]
 name = "aea"
